@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>යශ්මිත ව්‍යාපාරිකයෝ | පොල් කැඩීමේ මතක් කිරීම (Reminder)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Abhaya+Libre:wght@700;800&family=Noto+Sans+Sinhala:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --brown: #4E2E1E;
+      --brown-dark: #2E190E;
+      --green: #1E4631;
+      --green-light: #2E6B4B;
+      --gold: #C89B3C;
+      --cream: #F9F5EC;
+      --card: #FFFFFF;
+      --text: #2B2118;
+      --muted: #6E5D4F;
+      --radius: 18px;
+      --shadow: 0 12px 28px rgba(46, 25, 14, 0.10);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Noto Sans Sinhala', sans-serif;
+      background: var(--cream);
+      color: var(--text);
+      padding: 20px;
+      line-height: 1.6;
+    }
+    .wrap { max-width: 1040px; margin: 0 auto; }
+
+    header {
+      background: linear-gradient(135deg, var(--green), var(--brown-dark));
+      color: #fff;
+      padding: 24px;
+      border-radius: 22px;
+      border: 2px solid var(--gold);
+      margin-bottom: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+    header h1 {
+      font-family: 'Abhaya Libre', serif;
+      font-size: 1.8rem;
+      color: #FFE4A3;
+    }
+    header p { font-size: 0.9rem; opacity: 0.92; }
+    .owner-badges { display: flex; gap: 8px; flex-wrap: wrap; font-size: 0.82rem; align-items: center; }
+    .owner-badges span, .owner-badges button {
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.25);
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 20px;
+      align-items: start;
+    }
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+      border-top: 4px solid var(--green);
+    }
+    .card h2 { font-size: 1.15rem; color: var(--brown); margin-bottom: 14px; }
+    .form-group { margin-bottom: 12px; }
+    label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--brown-dark);
+      margin-bottom: 4px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(78, 46, 30, 0.25);
+      font-family: inherit;
+      font-size: 0.92rem;
+      background: #FFFDF9;
+    }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .btn {
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 12px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--green); color: #fff; margin-top: 6px; }
+    .btn-primary:hover { background: var(--green-light); }
+
+    .alert-due {
+      background: #FFF3CD;
+      border: 1px solid #E6C25A;
+      color: #5C4300;
+      padding: 12px 14px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      display: none;
+    }
+
+    .record-list { display: flex; flex-direction: column; gap: 12px; }
+    .record {
+      border: 1px solid rgba(78, 46, 30, 0.15);
+      border-left: 5px solid var(--brown);
+      border-radius: 14px;
+      padding: 14px;
+      background: #FFFEFB;
+    }
+    .record.due { border-left-color: #D97706; background: #FFFBEB; }
+    .record-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .record h3 { font-size: 1rem; color: var(--brown-dark); }
+    .tag {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #E7F2EC;
+      color: var(--green);
+      white-space: nowrap;
+    }
+    .tag.due { background: #FDE68A; color: #78350F; }
+    .meta { font-size: 0.84rem; color: var(--muted); margin-bottom: 10px; }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 7px; }
+    .mini-btn {
+      padding: 7px 10px;
+      border-radius: 9px;
+      border: none;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn-wa-all { background: #25D366; color: #0B2D18; }
+    .btn-cal { background: #E6EEF8; color: #1E3A8A; }
+    .btn-done { background: #16A34A; color: #fff; }
+    .btn-del { background: #FEE2E2; color: #991B1B; margin-left: auto; }
+
+    .info-note {
+      margin-top: 14px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: #F4EFE6;
+      padding: 10px 12px;
+      border-radius: 10px;
+    }
+
+    .modal-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.55);
+      display: none; align-items: center; justify-content: center;
+      padding: 16px; z-index: 999;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: 18px; max-width: 520px; width: 100%;
+      padding: 22px; box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+      max-height: 90vh; overflow-y: auto;
+    }
+    .queue-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 10px 12px; border: 1px solid #E5E7EB; border-radius: 12px; margin-bottom: 8px;
+    }
+    .queue-item.sent { background: #ECFDF5; border-color: #86EFAC; }
+    .modal-footer { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; flex-wrap: wrap; }
+    .err-msg { color: #991B1B; font-size: 0.82rem; font-weight: 700; margin-top: 6px; display: none; }
+
+    @media (max-width: 780px) {
+      .grid, .row-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>🌴 පොල් කැඩීමේ මතක් කිරීම</h1>
+        <p>යශ්මිත ව්‍යාපාරිකයෝ — කඩන්නාගේ නමින් ගෙදර අයට WhatsApp මතක් කිරීම</p>
+      </div>
+      <div class="owner-badges">
+        <span id="badgeCall">📞 077 366 4116</span>
+        <span id="badgeWa">💬 075 720 3375</span>
+        <button type="button" id="openSettingsBtn">🔒 අංක / Webhook</button>
+      </div>
+    </header>
+
+    <main class="grid">
+      <section class="card">
+        <h2>➕ නව වාර්තාවක් එක් කරන්න</h2>
+        <form id="harvestForm">
+          <div class="form-group">
+            <label for="estateName">වත්තේ නම / ගෙදර කෙනාගේ නම</label>
+            <input id="estateName" type="text" required placeholder="උදා: මහව ඉඩම - සුනිල් මහතා" />
+          </div>
+
+          <div class="row-2">
+            <div class="form-group">
+              <label for="homePhone">ගෙදර අයගේ WhatsApp (07X...)</label>
+              <input id="homePhone" type="tel" required placeholder="0712345678" />
+            </div>
+            <div class="form-group">
+              <label for="lastDate">අවසන් වරට කැඩූ දිනය</label>
+              <input id="lastDate" type="date" required />
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div class="form-group">
+              <label for="intervalMonths">ඊළඟ කැඩීම (මාස)</label>
+              <select id="intervalMonths">
+                <option value="2">මාස 2 (දින ~60)</option>
+                <option value="3" selected>මාස 3 (දින ~90)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="pickerName">කඩන්නාගේ නම (මැසේජ් එවන කෙනා)</label>
+              <input id="pickerName" type="text" placeholder="උදා: රමේෂ්" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="extraPhones">අමතර ගෙදර අංක (comma දාලා — විකල්ප)</label>
+            <input id="extraPhones" type="text" placeholder="0701112233, 0764445566" />
+          </div>
+
+          <div class="form-group">
+            <label for="notes">සටහන් (ගස් ගණන / මාර්ගය)</label>
+            <textarea id="notes" rows="2" placeholder="උදා: ගස් 180ක් පමණ, ගේට්ටුවේ යතුර..."></textarea>
+          </div>
+
+          <button class="btn btn-primary" type="submit">සුරකින්න & ගෙදර අයට WhatsApp යවන්න</button>
+        </form>
+
+        <div class="info-note">
+          🔒 ව්‍යාපාරයේ අංක හෝ Webhook වෙනස් කිරීමට <strong>🔒 අංක / Webhook</strong> ඔබා මුර කේතය ඇතුළත් කරන්න.
+        </div>
+      </section>
+
+      <section class="card">
+        <div id="dueAlert" class="alert-due"></div>
+        <h2>📋 සැලසුම් කළ පොල් කැඩීම්</h2>
+        <div id="recordList" class="record-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- WhatsApp Queue Modal -->
+  <div id="queueModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <h2 id="queueTitle" style="margin-bottom:6px;">📲 WhatsApp යැවීමේ Queue</h2>
+      <p id="queueSubtitle" class="meta"></p>
+      <div id="queueItems"></div>
+      <div class="modal-footer">
+        <button id="copyMsgBtn" class="mini-btn btn-cal" type="button">Message Copy</button>
+        <button id="closeQueueBtn" class="mini-btn btn-del" type="button">වසන්න</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Locked Business Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <h2 style="margin-bottom:8px;">🔒 ව්‍යාපාරයේ අංක & Webhook Settings</h2>
+      <p class="meta">අංක හෝ Webhook වෙනස් කිරීමට කේතය ඇතුළත් කරන්න.</p>
+
+      <div class="form-group">
+        <label for="unlockCode">කේතය ඇතුළත් කරන්න</label>
+        <input id="unlockCode" type="password" autocomplete="off" placeholder="කේතය ඇතුළත් කරන්න" />
+        <div id="unlockErr" class="err-msg">❌ කේතය වැරදියි! නැවත උත්සාහ කරන්න.</div>
+      </div>
+
+      <div class="row-2">
+        <div class="form-group">
+          <label for="bizCallInput">📞 දුරකථන අංකය</label>
+          <input id="bizCallInput" type="tel" placeholder="077 366 4116" />
+        </div>
+        <div class="form-group">
+          <label for="bizWaInput">💬 WhatsApp අංකය</label>
+          <input id="bizWaInput" type="tel" placeholder="075 720 3375" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="webhookUrl">Webhook URL (Apps Script / Make / n8n)</label>
+        <input id="webhookUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+      </div>
+
+      <div class="modal-footer">
+        <button id="saveSettingsBtn" class="mini-btn btn-done" type="button">කේතය පරීක්ෂා කර සුරකින්න</button>
+        <button id="closeSettingsBtn" class="mini-btn btn-del" type="button">වසන්න</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'yashmitha_coconut_reminders_v5';
+    const BIZ_CONFIG_KEY = 'yashmitha_coconut_biz_config_v3';
+    const AUTH_KEY = 'yashmitha_coconut_auth_v2';
+
+    const DEFAULT_BIZ = {
+      callDisplay: '077 366 4116',
+      waDisplay: '075 720 3375',
+      waDigits: '94757203375',
+      webhookUrl: ''
+    };
+
+    function fnv1aHex(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0).toString(16);
+    }
+
+    function verifyCode(input) {
+      const clean = (input || '').trim();
+      if (!clean) return false;
+      const expected = localStorage.getItem(AUTH_KEY) || fnv1aHex('Yashmitha Coconut Business');
+      if (!localStorage.getItem(AUTH_KEY)) {
+        localStorage.setItem(AUTH_KEY, expected);
+      }
+      return fnv1aHex(clean) === expected;
+    }
+
+    const form = document.getElementById('harvestForm');
+    const listEl = document.getElementById('recordList');
+    const dueAlertEl = document.getElementById('dueAlert');
+    const lastDateInput = document.getElementById('lastDate');
+    lastDateInput.valueAsDate = new Date();
+
+    let currentQueueMessage = '';
+
+    function getBizConfig() {
+      try {
+        return { ...DEFAULT_BIZ, ...JSON.parse(localStorage.getItem(BIZ_CONFIG_KEY) || '{}') };
+      } catch {
+        return { ...DEFAULT_BIZ };
+      }
+    }
+
+    function saveBizConfig(cfg) {
+      localStorage.setItem(BIZ_CONFIG_KEY, JSON.stringify(cfg));
+      applyBizBadges();
+    }
+
+    function applyBizBadges() {
+      const cfg = getBizConfig();
+      document.getElementById('badgeCall').textContent = `📞 ${cfg.callDisplay}`; document.getElementById('badgeWa').textContent = `💬 ${cfg.waDisplay}`;
+    }
+
+    function addMonthsISO(isoDate, months) {
+      const [y, m, d] = isoDate.split('-').map(Number);
+      const dt = new Date(Date.UTC(y, m - 1 + Number(months), d));
+      return dt.toISOString().slice(0, 10);
+    }
+
+    function normalizeLKPhone(raw) {
+      const digits = (raw || '').replace(/\D/g, '');
+      if (!digits) return '';
+      if (digits.startsWith('94')) return digits;
+      if (digits.startsWith('0')) return '94' + digits.slice(1);
+      return '94' + digits;
+    }
+
+    function getRecords() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
+      catch { return []; }
+    }
+
+    function saveRecords(records) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    }
+
+    function buildWhatsAppMessage(r) {
+      const cfg = getBizConfig();
+      const senderLine = r.pickerName
+        ? `👷 මැසේජ් එවන්නේ (කඩන්නා): *
